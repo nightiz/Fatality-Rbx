@@ -3368,6 +3368,7 @@ function Fatality.new(Window: Window)
 		Toggle = true,
 		Signal = Instance.new('BindableEvent');
 	};
+	local inputBegan1, inputBegan2;
 
 	Fatal.Notifier = Fatality.__NOTIFIER_CACHE or Fatality:CreateNotifier();
 
@@ -3838,7 +3839,7 @@ function Fatality.new(Window: Window)
 
 	Fatality:Drag(FatalFrame,FatalFrame,0.1);
 
-	UserInputService.InputBegan:Connect(function(input,istyping)
+	inputBegan1 = UserInputService.InputBegan:Connect(function(input,istyping)
 		if not istyping then
 			if input.KeyCode == Window.Keybind or input.KeyCode.Name == Window.Keybind then
 				Fatal.Toggle = not Fatal.Toggle;
@@ -5401,7 +5402,7 @@ function Fatality.new(Window: Window)
 			end)
 		end);
 
-		UserInputService.InputBegan:Connect(function(input)
+		inputBegan2 = UserInputService.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				if not Fatality:IsMouseOverFrame(SearchFrame) then
 					SearchToggle(false);
@@ -5556,6 +5557,14 @@ function Fatality.new(Window: Window)
 	function Fatal:SetVisible(b)
 		Fatal.Toggle = b;
 		ToggleUI(b);
+	end;
+
+	function Fatal:Destroy()
+		Fatalitywin:Destroy()
+		Fatal.Signal:Destroy()
+		Fatality.WindowFlags[Fatalitywin] = nil
+		if inputBegan1 then inputBegan1:Disconnect() end
+		if inputBegan2 then inputBegan2:Disconnect() end
 	end;
 
 	ToggleUI(true);
@@ -5976,6 +5985,10 @@ function Fatality:CreateNotifier(): Notifier
 					notify:Destroy();
 				end);
 			end)
+		end,
+		Destroy = function()
+			Notify:Destroy();
+			Fatality.__NOTIFIER_CACHE = nil;
 		end,
 	});
 
