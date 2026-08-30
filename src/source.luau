@@ -61,6 +61,21 @@ export type Elements = {
 	AddKeybind: (self,Config: Keybind) -> {
 		Option: Elements	
 	},
+	AddIntInput: (self,Config: IntInput) -> {
+		Option: Elements	
+	},
+}
+
+export type IntInput = {
+	Name: string,
+	Default: number,
+	Min: number?,
+	Max: number?,
+	Placeholder: (string | number)?,
+	Callback: (number) -> any,
+	Risky: boolean?,
+	Option: boolean?,
+	Flag: string | nil,
 }
 
 export type Preview = {
@@ -539,7 +554,7 @@ function Fatality:CreateOption(OptionButton: ImageButton): Elements
 	ScrollingFrame.BackgroundTransparency = 1.000
 	ScrollingFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
 	ScrollingFrame.BorderSizePixel = 0
-	ScrollingFrame.ClipsDescendants = false
+	ScrollingFrame.ClipsDescendants = true
 	ScrollingFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
 	ScrollingFrame.Size = UDim2.new(1, 0, 1, -5)
 	ScrollingFrame.ZIndex = 109
@@ -2751,6 +2766,212 @@ function Fatality:CreateElements(Parent : Frame , ZIndex : number , Event : Bind
 		if Config.Flag then
 
 			Fatality.WindowFlags[FatalWindow][Config.Flag.."Keybind"] = Respons;
+		end;
+
+		return Respons;
+	end;
+
+	function elements:AddIntInput(Config: IntInput)
+		Config = Config or {};
+		Config.Name = Config.Name or "IntInput";
+		Config.Default = Config.Default or 0;
+		Config.Risky = Config.Risky or false;
+		Config.Option = Config.Option or false;
+		Config.Callback = Config.Callback or function(val) end;
+		Config.Flag = Config.Flag or nil;
+
+		local function sanitize(val)
+			local n = tonumber(val);
+			if not n then return Config.Default; end;
+			n = math.round(n);
+			if Config.Min and n < Config.Min then n = Config.Min; end;
+			if Config.Max and n > Config.Max then n = Config.Max; end;
+			return n;
+		end;
+
+		Config.Default = sanitize(Config.Default);
+
+		local IntInput = Instance.new("Frame")
+		local IntInput_Name = Instance.new("TextLabel")
+		local ValueFrame = Instance.new("Frame")
+		local UICorner = Instance.new("UICorner")
+		local OptionButton = Instance.new("ImageButton")
+		local TextBox = Instance.new("TextBox")
+
+		if SearchAPI then
+			SearchAPI.Memory(Config.Name);
+		end;
+
+		IntInput.Name = Fatality:RandomString()
+		IntInput.Parent = Parent
+		IntInput.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		IntInput.BackgroundTransparency = 1.000
+		IntInput.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		IntInput.BorderSizePixel = 0
+		IntInput.Size = UDim2.new(1, -25, 0, 17)
+		IntInput.ZIndex = ZIndex + 1
+		Fatality:AddDragBlacklist(IntInput);
+
+		IntInput_Name.Name = Fatality:RandomString()
+		IntInput_Name.Parent = IntInput
+		IntInput_Name.AnchorPoint = Vector2.new(0, 0.5)
+		IntInput_Name.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		IntInput_Name.BackgroundTransparency = 1.000
+		IntInput_Name.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		IntInput_Name.BorderSizePixel = 0
+		IntInput_Name.Position = UDim2.new(0, 0, 0.5, 0)
+		IntInput_Name.Size = UDim2.new(1, (Config.Option and -95) or -75, 0.800000012, 0)
+		IntInput_Name.ZIndex = ZIndex + 2
+		IntInput_Name.FontFace = Fatality.FontSemiBold
+		IntInput_Name.Text = Config.Name
+		IntInput_Name.TextColor3 = (Config.Risky and Color3.fromRGB(255, 160, 92)) or Color3.fromRGB(255, 255, 255)
+		IntInput_Name.TextSize = 13.000
+		IntInput_Name.TextTransparency = 0.200
+		IntInput_Name.TextXAlignment = Enum.TextXAlignment.Left
+		IntInput_Name.TextTruncate = Enum.TextTruncate.AtEnd
+		Fatality:ProtectText(IntInput_Name,Config.Name);
+
+		ValueFrame.Name = Fatality:RandomString()
+		ValueFrame.Parent = IntInput
+		ValueFrame.AnchorPoint = Vector2.new(1, 0.5)
+		ValueFrame.BackgroundColor3 = Fatality.Colors.Black
+		ValueFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		ValueFrame.BorderSizePixel = 0
+		ValueFrame.ClipsDescendants = true
+		ValueFrame.Position = UDim2.new(1, -3, 0.5, 0)
+		ValueFrame.Size = UDim2.new(0, 65, 0.850000024, 0)
+		ValueFrame.ZIndex = ZIndex + 2
+
+		UICorner.CornerRadius = UDim.new(0, 2)
+		UICorner.Parent = ValueFrame
+
+		OptionButton.Name = Fatality:RandomString()
+		OptionButton.Parent = ValueFrame
+		OptionButton.AnchorPoint = Vector2.new(0, 0.5)
+		OptionButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		OptionButton.BackgroundTransparency = 1.000
+		OptionButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		OptionButton.BorderSizePixel = 0
+		OptionButton.Position = UDim2.new(0, -20, 0.5, 0)
+		OptionButton.Size = UDim2.new(0, 13, 0, 13)
+		OptionButton.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		OptionButton.Image = "http://www.roblox.com/asset/?id=14007344336"
+		OptionButton.ImageTransparency = 0.600
+		OptionButton.Visible = Config.Option or false;
+		OptionButton.ZIndex = ZIndex + 1;
+
+		TextBox.Name = Fatality:RandomString()
+		TextBox.Parent = ValueFrame
+		TextBox.AnchorPoint = Vector2.new(0.5, 0.5)
+		TextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		TextBox.BackgroundTransparency = 1.000
+		TextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		TextBox.BorderSizePixel = 0
+		TextBox.Position = UDim2.new(0.5, 0, 0.5, 0)
+		TextBox.Size = UDim2.new(1, -6, 1, 0)
+		TextBox.ZIndex = ZIndex + 3
+		TextBox.ClearTextOnFocus = false
+		TextBox.FontFace = Fatality.FontSemiBold
+		TextBox.PlaceholderText = tostring(Config.Placeholder or Config.Default)
+		TextBox.Text = tostring(Config.Default)
+		TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+		TextBox.TextSize = 10.000
+		TextBox.TextStrokeTransparency = 0.850
+		TextBox.TextTransparency = 0.200
+		TextBox.TextXAlignment = Enum.TextXAlignment.Center
+
+		TextBox:GetPropertyChangedSignal("Text"):Connect(function()
+			local txt = TextBox.Text;
+			if txt == "" or txt == "-" then return; end;
+			local filtered = txt:gsub("[^%-%d]", "");
+			if filtered:sub(1, 1) == "-" then
+				filtered = "-" .. filtered:sub(2):gsub("%-", "");
+			else
+				filtered = filtered:gsub("%-", "");
+			end;
+			if filtered ~= txt then
+				TextBox.Text = filtered;
+			end;
+		end);
+
+		TextBox.FocusLost:Connect(function()
+			local val = sanitize(TextBox.Text);
+			local isSame = Config.Default == val;
+			Config.Default = val;
+			TextBox.Text = tostring(val);
+			if not isSame then
+				Config.Callback(val);
+			end;
+		end);
+
+		local OpcToggle = function(value)
+			if value then
+				TextBox.Visible = true
+				Fatality:CreateAnimation(IntInput_Name,0.45,{
+					TextTransparency = 0.2,
+				})
+
+				Fatality:CreateAnimation(ValueFrame,0.45,{
+					BackgroundTransparency = 0
+				})
+
+				Fatality:CreateAnimation(TextBox,0.45,{
+					TextStrokeTransparency = 0.850,
+					TextTransparency = 0.200
+				})
+
+				Fatality:CreateAnimation(OptionButton,0.45,{
+					ImageTransparency = (Config.Option and 0.6) or 1,
+				})
+			else
+				TextBox.Visible = false
+				Fatality:CreateAnimation(IntInput_Name,0.45,{
+					TextTransparency = 1,
+				})
+
+				Fatality:CreateAnimation(ValueFrame,0.45,{
+					BackgroundTransparency = 1
+				})
+
+				Fatality:CreateAnimation(TextBox,0.45,{
+					TextStrokeTransparency = 1,
+					TextTransparency = 1
+				})
+
+				Fatality:CreateAnimation(OptionButton,0.45,{
+					ImageTransparency = 1,
+				})
+			end;
+		end;
+
+		OpcToggle(Event:GetAttribute('V'));
+
+		local Respons = Fatality:CreateResponse({
+			Rename = function(new_name)
+				IntInput_Name.Text = new_name
+				Fatality:ProtectText(IntInput_Name,new_name);
+			end,
+			GetValue = function()
+				return Config.Default;
+			end,
+			Signal = Event.Event:Connect(OpcToggle),
+			SetValue = function(def)
+				local val = sanitize(def);
+				local IsSame = Config.Default == val;
+
+				Config.Default = val;
+				TextBox.Text = tostring(val);
+
+				if not IsSame then
+					Config.Callback(Config.Default);
+				end;
+			end,
+			Flag = Config.Flag and Config.Flag.."IntInput",
+			Option = (Config.Option and Fatality:CreateOption(OptionButton)) or nil,
+		});
+
+		if Config.Flag then
+			Fatality.WindowFlags[FatalWindow][Config.Flag.."IntInput"] = Respons;
 		end;
 
 		return Respons;
