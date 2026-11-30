@@ -311,7 +311,7 @@ Fatality.Version = '1.6';
 
 local IconFetchSuccess, IconsModule = pcall(function()
 	local success, response = pcall(request, {
-		Url = "https://raw.githubusercontent.com/nightiz/lucide-roblox-direct/refs/heads/main/source.lua",
+		Url = "https://raw.githubusercontent.com/nightiz/lucide-roblox-direct/refs/heads/fixes/source.lua",
 		Method = "GET",
 	})
 	assert(success and response.StatusCode >= 200 and response.StatusCode < 300)
