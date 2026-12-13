@@ -285,6 +285,7 @@ local TweenService = cloneref(game:GetService('TweenService'));
 local RunService = cloneref(game:GetService('RunService'));
 local Players = cloneref(game:GetService('Players'));
 local UserInputService = cloneref(game:GetService('UserInputService'));
+local Stats = cloneref(game:GetService('Stats'));
 local Client = Players.LocalPlayer;
 local Mouse = Client:GetMouse();
 local CurrentCamera = workspace.CurrentCamera;
@@ -3589,7 +3590,7 @@ function Fatality.new(Window: Window)
 		Toggle = true,
 		Signal = Instance.new('BindableEvent');
 	};
-	local inputBegan1, inputBegan2;
+	local inputBegan1, inputBegan2, statusThread;
 
 	Fatal.Notifier = Fatality.__NOTIFIER_CACHE or Fatality:CreateNotifier();
 
@@ -3623,6 +3624,7 @@ function Fatality.new(Window: Window)
 	local InfoButton = Instance.new("ImageButton")
 	local SearchButton = Instance.new("ImageButton")
 	local SaveButton = Instance.new("ImageButton")
+	local ServerStatus = Instance.new("TextLabel")
 
 	Fatality.WindowFlags[Fatalitywin] = {};
 
@@ -3681,6 +3683,10 @@ function Fatality.new(Window: Window)
 				ImageTransparency = 0.5
 			})
 
+			Fatality:CreateAnimation(ServerStatus,0.25,{
+				TextTransparency = 0
+			})
+
 			Fatality:CreateAnimation(SearchButton,0.25,{
 				ImageTransparency = 0.5
 			})
@@ -3718,6 +3724,10 @@ function Fatality.new(Window: Window)
 				Position = UDim2.new(1, -5,0.5, 0)
 			})
 
+			Fatality:CreateAnimation(ServerStatus,0.1,Enum.EasingStyle.Back,{
+				Position = UDim2.new(1, -28,0.5, 0)
+			})
+
 			Fatality:CreateAnimation(SearchButton,0.1,Enum.EasingStyle.Back,{
 				Position = UDim2.new(0,10,0.5, 0)
 			})
@@ -3746,6 +3756,10 @@ function Fatality.new(Window: Window)
 
 			Fatality:CreateAnimation(InfoButton,0.35,{
 				Position = UDim2.new(1, -5,1, 20)
+			})
+
+			Fatality:CreateAnimation(ServerStatus,0.35,{
+				Position = UDim2.new(1, -28,1, 20)
 			})
 
 			Fatality:CreateAnimation(UIStroke,0.35,{
@@ -3779,6 +3793,10 @@ function Fatality.new(Window: Window)
 
 			Fatality:CreateAnimation(InfoButton,0.35,{
 				ImageTransparency = 1
+			})
+
+			Fatality:CreateAnimation(ServerStatus,0.35,{
+				TextTransparency = 1
 			})
 
 			Fatality:CreateAnimation(SearchButton,0.35,{
@@ -5248,6 +5266,43 @@ function Fatality.new(Window: Window)
 		Fatality:SetIcon(InfoButton, "info")
 		InfoButton.ImageTransparency = 0.500
 
+		local function getPing()
+			local ok, ping = pcall(function()
+				return Stats.PerformanceStats.Ping:GetValue()
+			end)
+			if ok and type(ping) == "number" then
+				return math.round(ping)
+			end
+			local ok2, netPing = pcall(function()
+				return Client:GetNetworkPing() * 1000
+			end)
+			return (ok2 and type(netPing) == "number" and math.round(netPing)) or 0
+		end
+
+		ServerStatus.Name = Fatality:RandomString()
+		ServerStatus.Parent = Bottom
+		ServerStatus.AnchorPoint = Vector2.new(1, 0.5)
+		ServerStatus.BackgroundTransparency = 1.000
+		ServerStatus.BorderSizePixel = 0
+		ServerStatus.Position = UDim2.new(1, -28, 0.5, 0)
+		ServerStatus.Size = UDim2.new(1, -110, 0, 16)
+		ServerStatus.ZIndex = 4
+		ServerStatus.Font = Enum.Font.GothamMedium
+		ServerStatus.TextColor3 = Color3.fromRGB(255, 255, 255)
+		ServerStatus.TextSize = 12.000
+		ServerStatus.TextStrokeTransparency = 0.700
+		ServerStatus.TextXAlignment = Enum.TextXAlignment.Right
+		ServerStatus.TextTruncate = Enum.TextTruncate.AtEnd
+		ServerStatus.RichText = true
+		ServerStatus.Text = string.format('<font transparency="0.5">Ping:</font> <font color="#f53174">%d</font><font transparency="0.5">ms</font>', getPing())
+
+		statusThread = task.spawn(function()
+			while Fatalitywin.Parent do
+				ServerStatus.Text = string.format('<font transparency="0.5">Ping:</font> <font color="#f53174">%d</font><font transparency="0.5">ms</font>', getPing())
+				task.wait(1)
+			end
+		end)
+
 		SearchButton.Name = Fatality:RandomString()
 		SearchButton.Parent = Bottom
 		SearchButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -5786,6 +5841,7 @@ function Fatality.new(Window: Window)
 		Fatality.WindowFlags[Fatalitywin] = nil
 		if inputBegan1 then inputBegan1:Disconnect() end
 		if inputBegan2 then inputBegan2:Disconnect() end
+		if statusThread then task.cancel(statusThread) end
 	end;
 
 	ToggleUI(true);
